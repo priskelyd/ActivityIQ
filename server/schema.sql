@@ -1,17 +1,4 @@
--- ActivityIQ — MySQL schema (single source of truth).
---
--- server/db.ts reads this file at startup and executes each statement in order,
--- so this is the only place table definitions live. Every statement must be
--- idempotent (IF NOT EXISTS) because it runs on every boot.
---
--- Apply manually with:
---   mysql -u activityiq -p activityiq < server/schema.sql
---
--- Ids are application-generated strings (see newId() in db.ts), not AUTO_INCREMENT.
--- Timestamps are ISO-8601 strings in VARCHAR columns, which is what the previous
--- SQLite schema used. Range filters such as `started_at >= ? AND started_at < ?`
--- rely on ISO-8601 sorting lexicographically, so the column type must stay textual.
-
+USE activityiq;
 CREATE TABLE IF NOT EXISTS users (
   id VARCHAR(128) PRIMARY KEY,
   email VARCHAR(255) UNIQUE NOT NULL,
@@ -71,12 +58,6 @@ CREATE TABLE IF NOT EXISTS activity_samples (
   duration_minutes INT NOT NULL,
   INDEX idx_activity_samples_entry (entry_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Screenshot bytes live in MySQL as a LONGBLOB; nothing is written to disk.
--- `image_mime` is stored alongside so GET /api/screenshots/:id can set an
--- accurate Content-Type instead of guessing.
--- `entry_id` stays (nullable) because the activity timeline groups screenshots
--- by time entry; a screenshot uploaded outside a tracking session has none.
 CREATE TABLE IF NOT EXISTS screenshots (
   id VARCHAR(128) PRIMARY KEY,
   entry_id VARCHAR(128),

@@ -1,4 +1,4 @@
-import { Router } from 'express'
+import { Router, type Response } from 'express'
 import { get, run } from '../db.ts'
 import { requireAuth } from '../auth.ts'
 import { requireAgentAuth, type AgentAuthedRequest } from '../middleware/requireAgentAuth.ts'
@@ -19,7 +19,7 @@ router.post(
   requireAgentAuth,
   uploadScreenshot,
   handleUploadErrors,
-  async (req: AgentAuthedRequest, res) => {
+  async (req: AgentAuthedRequest, res: Response) => {
     const file = req.file
     if (!file) {
       res.status(400).json({ error: 'An image file is required (multipart field "image").' })
@@ -76,7 +76,14 @@ router.post(
  * Content-Type so an <img src> renders it directly in the dashboard.
  */
 router.get('/:id', requireAuth, async (req, res) => {
-  const row = await getScreenshotImage(req.params.id)
+  const rawId = req.params.id
+  const id = Array.isArray(rawId) ? rawId[0] : rawId
+  if (!id) {
+    res.status(400).json({ error: 'Screenshot id is required.' })
+    return
+  }
+
+  const row = await getScreenshotImage(id)
   if (!row) {
     res.status(404).json({ error: 'Screenshot not found.' })
     return

@@ -6,12 +6,24 @@ import { fileURLToPath } from 'node:url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 // Load DB_* / DATABASE_URL from a local .env file if present. Node 20.6+ exposes
-// process.loadEnvFile(); ignore the error when no .env exists so that
-// environments that inject real env vars (CI, Docker, prod) still work.
+// process.loadEnvFile(); search upwards from process.cwd() to support workspaces.
+function loadEnv() {
+  let dir = process.cwd()
+  while (dir) {
+    const envPath = path.join(dir, '.env')
+    if (fs.existsSync(envPath)) {
+      process.loadEnvFile(envPath)
+      return
+    }
+    const parent = path.dirname(dir)
+    if (parent === dir) break
+    dir = parent
+  }
+}
 try {
-  process.loadEnvFile()
+  loadEnv()
 } catch {
-  // no .env file — rely on the ambient environment
+  // no .env file found/loaded — rely on the ambient environment
 }
 
 let pool: mysql.Pool | null = null

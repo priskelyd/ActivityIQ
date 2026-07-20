@@ -5,6 +5,10 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    outDir: '../dist/client',
+    emptyOutDir: true,
+  },
   // Without this, Vite's dep scanner also picks up agent/src/renderer/index.html
   // (a separate Electron sub-project with its own node_modules/react-dom copy)
   // and mixes that build into this app's shared dependency cache, causing a

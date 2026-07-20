@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { all, get, run, newId } from '../db.ts'
 
 export interface ScreenshotMeta {
